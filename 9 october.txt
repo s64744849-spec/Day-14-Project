@@ -1,0 +1,91 @@
+#**Hotel Reservation Management System **
+class HotelReservation:
+    def __init__(self):
+        self.file = "reservations.txt"
+        self.reservations = {}
+        self.load_data()
+
+    def load_data(self):
+        try:
+            with open(self.file, "r") as f:
+                for line in f:
+                    room, name = line.strip().split("|", 1)
+                    self.reservations[room] = name
+        except FileNotFoundError:
+            pass
+
+    def save_data(self):
+        with open(self.file, "w") as f:
+            for room, name in self.reservations.items():
+                f.write(room + "|" + name + "\n")
+
+    def view_rooms(self):
+        print("\nRoom Availability")
+        for room in range(101, 106):
+            if str(room) in self.reservations:
+                print("Room", room, "- Booked")
+            else:
+                print("Room", room, "- Available")
+
+    def book_room(self):
+        room = input("Enter room number (101-105): ")
+
+        if room not in ["101", "102", "103", "104", "105"]:
+            print("Invalid room number.")
+            return
+
+        if room in self.reservations:
+            print("Room already booked.")
+            return
+
+        name = input("Enter customer name: ")
+        self.reservations[room] = name
+        self.save_data()
+        print("Room booked successfully!")
+
+    def cancel_booking(self):
+        room = input("Enter room number to cancel: ")
+
+        if room in self.reservations:
+            del self.reservations[room]
+            self.save_data()
+            print("Booking cancelled successfully.")
+        else:
+            print("No booking found.")
+
+    def view_bookings(self):
+        if not self.reservations:
+            print("No bookings found.")
+        else:
+            print("\nCurrent Reservations")
+            for room, name in self.reservations.items():
+                print("Room:", room, "| Customer:", name)
+
+    def run(self):
+        while True:
+            print("\n HOTEL RESERVATION SYSTEM")
+            print("1. View Rooms")
+            print("2. Book Room")
+            print("3. Cancel Booking")
+            print("4. View Bookings")
+            print("5. Exit")
+
+            choice = input("Enter your choice: ")
+
+            if choice == "1":
+                self.view_rooms()
+            elif choice == "2":
+                self.book_room()
+            elif choice == "3":
+                self.cancel_booking()
+            elif choice == "4":
+                self.view_bookings()
+            elif choice == "5":
+                print("Thank you!")
+                break
+            else:
+                print("Invalid choice. Try again.")
+
+
+hotel = HotelReservation()
+hotel.run()
